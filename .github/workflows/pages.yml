@@ -1,0 +1,40 @@
+name: Deploy umrah-sim to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble index.html from parts
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cat parts/part-00 parts/part-01 > dist/index.html
+          echo "9e5dd94a02f12c4a0dfe55f8a1ee018754129d0591e70f6e0a83fb54fffd5e2b  dist/index.html" | sha256sum -c -
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
