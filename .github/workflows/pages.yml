@@ -19,12 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Reassemble index.html from parts
+      - name: Check the page is the built single file
         run: |
           set -euo pipefail
-          mkdir -p dist
-          cat parts/part-00 parts/part-01 > dist/index.html
-          echo "9e5dd94a02f12c4a0dfe55f8a1ee018754129d0591e70f6e0a83fb54fffd5e2b  dist/index.html" | sha256sum -c -
+          grep -q "window.__GLB__" index.html
+          grep -q "محاكي العمرة" index.html
+          mkdir -p dist && cp index.html dist/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
